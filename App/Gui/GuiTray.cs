@@ -122,6 +122,14 @@ namespace OmenMon.AppGui {
             // Initialize the component model container
             this.Components = new System.ComponentModel.Container();
 
+            // Let Explorer's "TaskbarCreated" broadcast through to this elevated process.
+            // Explorer runs unelevated, so UIPI drops the message otherwise, and the tray
+            // icon is never re-added when Explorer restarts or was not ready at logon.
+            // NotifyIcon already re-adds itself when the message arrives.
+            try {
+                OmenMon.External.User32.ChangeWindowMessageFilter(Gui.RegisterMessage("TaskbarCreated"), 1);
+            } catch { }
+
             // Create the notification icon
             this.Notification = new NotifyIcon(this.Components) {
                 ContextMenuStrip = new ContextMenuStrip(Components),

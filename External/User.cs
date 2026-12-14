@@ -194,6 +194,12 @@ namespace OmenMon.External {
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         public static extern uint RegisterWindowMessage(string message);
 
+        // Lets a message through User Interface Privilege Isolation (UIPI)
+        // for the whole process (flag: MSGFLT_ADD = 1)
+        [DllImport(DllName, CallingConvention = CallingConvention.Winapi, SetLastError = true)]
+        [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
+        public static extern bool ChangeWindowMessageFilter(uint msg, uint flags);
+
         [DllImport(DllName, CallingConvention = CallingConvention.Winapi)]
         [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
         public static extern int ReleaseDC(IntPtr hWnd, IntPtr hDC);
