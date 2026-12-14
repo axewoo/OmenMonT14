@@ -63,6 +63,8 @@ namespace OmenMon.AppGui {
         private const string P_GPU_MODE = Gui.M_ACT + Gui.G_GPU + "Mode";
         private const string S_GPU_MODE_DISCRETE = "Discrete";
         private const string S_GPU_MODE_OPTIMUS = "Optimus";
+        private const string S_GPU_MODE_HYBRID = "Hybrid";
+        private const string S_GPU_MODE_INTEGRATED = "Integrated";
 
         private const string P_KBD_COLOR_PRESET = Gui.M_ACT + Gui.G_KBD + "ColorPreset";
         private const string X_KBD_COLOR_PRESET_DEFAULT = Config.ColorPresetDefaultPrefix;
@@ -97,6 +99,8 @@ namespace OmenMon.AppGui {
         private const string I_GPU_REFRESH_LOW = P_GPU_REFRESH + S_GPU_REFRESH_LOW;
         private const string I_GPU_MODE_DISCRETE = P_GPU_MODE + S_GPU_MODE_DISCRETE;
         private const string I_GPU_MODE_OPTIMUS = P_GPU_MODE + S_GPU_MODE_OPTIMUS;
+        private const string I_GPU_MODE_HYBRID = P_GPU_MODE + S_GPU_MODE_HYBRID;
+        private const string I_GPU_MODE_INTEGRATED = P_GPU_MODE + S_GPU_MODE_INTEGRATED;
 
         private const string I_KBD = Gui.M_SUB + Gui.G_KBD;
         private const string I_KBD_BACKLIGHT = Gui.M_ACT + Gui.G_KBD + "Backlight";
@@ -477,8 +481,11 @@ namespace OmenMon.AppGui {
 
                 // Retrieve the current GPU mode
                 BiosData.GpuMode gpuModeNow = Context.Op.Platform.System.GetGpuMode(true);
+                string itemName = ((ToolStripMenuItem) sender).Name;
                 BiosData.GpuMode gpuModeAsk =
-                    ((ToolStripMenuItem) sender).Name.EndsWith(S_GPU_MODE_DISCRETE) ?
+                    itemName.EndsWith(S_GPU_MODE_INTEGRATED) ? BiosData.GpuMode.Integrated :
+                    itemName.EndsWith(S_GPU_MODE_HYBRID) ? BiosData.GpuMode.Hybrid :
+                    itemName.EndsWith(S_GPU_MODE_DISCRETE) ?
                         BiosData.GpuMode.Discrete :
                            Context.Op.Platform.System.GetSystemData()
                            .GpuModeSwitch.HasFlag(BiosData.SysGpuModeSwitch.Supported8) ?
@@ -967,6 +974,8 @@ namespace OmenMon.AppGui {
                 new ToolStripSeparator(),
                 new ToolStripMenuItem(Config.Locale.Get(Config.L_GUI_MENU + I_GPU_MODE_DISCRETE), null, EventActionGpuMode, I_GPU_MODE_DISCRETE),
                 new ToolStripMenuItem(Config.Locale.Get(Config.L_GUI_MENU + I_GPU_MODE_OPTIMUS), null, EventActionGpuMode, I_GPU_MODE_OPTIMUS),
+                new ToolStripMenuItem(Config.Locale.Get(Config.L_GUI_MENU + I_GPU_MODE_HYBRID), null, EventActionGpuMode, I_GPU_MODE_HYBRID) { Available = false },
+                new ToolStripMenuItem(Config.Locale.Get(Config.L_GUI_MENU + I_GPU_MODE_INTEGRATED), null, EventActionGpuMode, I_GPU_MODE_INTEGRATED) { Available = false },
             });
 
             // Define the keyboard menu
@@ -1136,6 +1145,29 @@ namespace OmenMon.AppGui {
 
             bool supported = false;
             try { supported = Context.Op.Platform.System.GetGpuModeSupport(); } catch { }
+
+            // Hybrid / Integrated-only switching (no mux, e.g. 8C58)
+            bool integratedSupported = false;
+            try { integratedSupported = Context.Op.Platform.System.GetGpuModeIntegratedSupport(); } catch { }
+
+            ToolStripMenuItem itemHybrid = (ToolStripMenuItem) MenuGpu.DropDownItems[I_GPU_MODE_HYBRID];
+            ToolStripMenuItem itemIntegrated = (ToolStripMenuItem) MenuGpu.DropDownItems[I_GPU_MODE_INTEGRATED];
+            itemHybrid.Available = integratedSupported;
+            itemIntegrated.Available = integratedSupported;
+
+            // Hide the mux options when they cannot work and the alternative is shown
+            if(integratedSupported && !supported) {
+                MenuGpu.DropDownItems[I_GPU_MODE_DISCRETE].Available = false;
+                MenuGpu.DropDownItems[I_GPU_MODE_OPTIMUS].Available = false;
+            }
+
+            if(integratedSupported) {
+                MonitorSnapshot snap = Context.Monitor != null ? Context.Monitor.Current : null;
+                if(snap != null) {
+                    itemIntegrated.Checked = snap.GpuMode == BiosData.GpuMode.Integrated;
+                    itemHybrid.Checked = snap.GpuMode == BiosData.GpuMode.Hybrid;
+                }
+            }
 
             // Only if GPU mode switching is supported
             if(supported) {

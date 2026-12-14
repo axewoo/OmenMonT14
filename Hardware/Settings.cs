@@ -32,6 +32,7 @@ namespace OmenMon.Hardware.Platform {
         // BIOS GPU queries
         public BiosData.GpuMode GetGpuMode(bool forceUpdate = false);            // Optimus or Discrete
         public bool GetGpuModeSupport();
+        public bool GetGpuModeIntegratedSupport();
         public void SetGpuMode(BiosData.GpuMode value);
         public BiosData.GpuCustomTgp GetGpuCustomTgp(bool forceUpdate = false);  // Custom Total Graphics Power
         public BiosData.GpuDState GetGpuDState(bool forceUpdate = false);        // Device power state
@@ -200,6 +201,17 @@ namespace OmenMon.Hardware.Platform {
             // == 0x06: Also means supported based on user reports, add 0x04 to flags
             return ((byte) (GetSystemData().GpuModeSwitch &
                 (BiosData.SysGpuModeSwitch.Supported4 | BiosData.SysGpuModeSwitch.Supported8)) != 0);
+        }
+
+        // Checks whether Hybrid / Integrated-only switching is supported
+        // (no mux, the discrete GPU is disabled by the BIOS instead)
+        public bool GetGpuModeIntegratedSupport() {
+            // BiosData.SysGpuModeSwitch
+            // == 0x03: Observed on model 8C58 (Omen Transcend 14-fb0xxx),
+            //          where OMEN Gaming Hub switches between 0x00 and 0x03
+            BiosData.SysGpuModeSwitch both =
+                BiosData.SysGpuModeSwitch.Unset0 | BiosData.SysGpuModeSwitch.Unset1;
+            return (GetSystemData().GpuModeSwitch & both) == both;
         }
 
         // Sets the GPU mode (Optimus or Discrete)

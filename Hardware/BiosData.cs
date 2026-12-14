@@ -84,7 +84,9 @@ namespace OmenMon.Hardware.Bios {
         public enum GpuMode : byte {
             Hybrid   = 0x00,  // Hybrid graphics mode (or BIOS call failed)
             Discrete = 0x01,  // Discrete GPU exclusive mode
-            Optimus  = 0x02   // nVidia Optimus mode
+            Optimus  = 0x02,  // nVidia Optimus mode
+            Integrated = 0x03 // Integrated graphics only, discrete GPU disabled
+                              // (OMEN Gaming Hub "Graphics Switcher", observed on 8C58)
         }
 
         // Idle mode status
@@ -444,7 +446,8 @@ namespace OmenMon.Hardware.Bios {
         }
 
         // Graphics switching support
-        // Observed: 0x06 = 0b00000110 [88F7], 0x0C = 0b00001100 [8A14]
+        // Observed: 0x06 = 0b00000110 [88F7], 0x0C = 0b00001100 [8A14],
+        //           0x03 = 0b00000011 [8C58: Hybrid / Integrated-only switching, no mux]
         [Flags]
         public enum SysGpuModeSwitch : byte {
             Unset0     = 0x01,  // Bit #0: Observed 0: Unset

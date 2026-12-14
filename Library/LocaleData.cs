@@ -230,6 +230,8 @@ namespace OmenMon.Library.Locale {
                 ["GuiMenuActGpuRefreshLow"] = "Standard Refresh Rate",
                 ["GuiMenuActGpuModeDiscrete"] = "Discrete Exclusive",
                 ["GuiMenuActGpuModeOptimus"] = "Optimus Soft-Switching",
+                ["GuiMenuActGpuModeHybrid"] = "Hybrid Graphics",
+                ["GuiMenuActGpuModeIntegrated"] = "Integrated Graphics Only",
                 ["GuiMenuSubKbd"] = "Keyboard",
                 ["GuiMenuActKbdBacklight"] = "Backlight",
                 ["GuiMenuActKbdColorPresetDefaultApp"] = "OmenMon Cool",
@@ -317,7 +319,7 @@ namespace OmenMon.Library.Locale {
                 ["DataSyntaxFanTable"] = "<Fan1>,<Fan2>,<Temp>[:...[:...]] (<Fan#>, <Temp>: <Byte>)",
 
                 ["DataTypeGpuMode"] = "<GpuMode>",
-                ["DataSyntaxGpuMode"] = "<GpuModeId|0-255|0x00-0xFF|0b...> (<GpuModeId>: Hybrid|Discrete|Optimus)",
+                ["DataSyntaxGpuMode"] = "<GpuModeId|0-255|0x00-0xFF|0b...> (<GpuModeId>: Hybrid|Discrete|Optimus|Integrated)",
 
                 ["DataTypeGpuPowerLevel"] = "<GpuPreset>",
                 ["DataSyntaxGpuPowerLevel"] = "Max[imum] | Med[ium]|Mid[dle] | Min[imum]",
